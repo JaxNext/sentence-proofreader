@@ -1,0 +1,26 @@
+{
+  "name": "Sentence Proofreader",
+  "version": "1.0",
+  "manifest_version": 3,
+  "description": "Sentence Proofreader can correct your grammar and spelling mistakes.",
+  "background": {
+    "service_worker": "background.js"
+  },
+  "side_panel": {
+    "default_path": "side-panel/index.html"
+  },
+  "permissions": [
+    "sidePanel",
+    "scripting",
+    "activeTab"
+  ],
+  "host_permissions": [
+    "<all_urls>"
+  ],
+  "action": {
+    "default_icon": {
+      "128": "images/icon128.png"
+    },
+    "default_title": "Sentence Proofreader"
+  }
+}
