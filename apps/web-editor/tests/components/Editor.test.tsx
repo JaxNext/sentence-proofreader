@@ -5,7 +5,7 @@ jest.mock('@/hooks/useTextAnalysis', () => ({
   useTextAnalysis: () => ({
     analyze: jest.fn(),
     isAnalyzing: false,
-    feedback: [],
+    feedback: null,
   }),
 }));
 
@@ -35,7 +35,7 @@ describe('Editor', () => {
       useTextAnalysis: () => ({
         analyze: mockAnalyze,
         isAnalyzing: false,
-        feedback: [],
+        feedback: null,
       }),
     }));
 

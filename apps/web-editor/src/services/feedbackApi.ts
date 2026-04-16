@@ -1,58 +1,54 @@
 import type { FeedbackRequest, FeedbackResponse, Feedback, WritingContext } from '@write-right/types';
 
-function generateMockFeedback(content: string, context: WritingContext): Feedback[] {
-  const suggestions: Feedback[] = [];
-  
+function generateMockFeedback(content: string, context: WritingContext): Feedback {
+  const corrections: Feedback['corrections'] = [];
+
   if (content.toLowerCase().includes('i goes')) {
-    suggestions.push({
-      id: crypto.randomUUID(),
-      sessionId: crypto.randomUUID(),
-      originalText: 'I goes',
-      suggestedText: 'I go',
-      explanation: 'Use "go" instead of "goes" with the subject "I". This is a grammar rule for present simple tense.',
-      category: 'grammar',
-      confidence: 0.95,
-      position: { start: 0, end: 6 },
-      createdAt: new Date(),
+    const idx = content.toLowerCase().indexOf('i goes');
+    corrections.push({
+      correction: 'go',
+      startIndex: idx + 2,
+      endIndex: idx + 6,
+      types: ['grammar'],
     });
   }
 
   if (content.toLowerCase().includes('very good')) {
-    suggestions.push({
-      id: crypto.randomUUID(),
-      sessionId: crypto.randomUUID(),
-      originalText: 'very good',
-      suggestedText: 'excellent',
-      explanation: '"Excellent" is more professional and precise than "very good" in business contexts.',
-      category: 'vocabulary',
-      confidence: 0.88,
-      position: { start: content.toLowerCase().indexOf('very good'), end: content.toLowerCase().indexOf('very good') + 9 },
-      createdAt: new Date(),
+    const idx = content.toLowerCase().indexOf('very good');
+    corrections.push({
+      correction: 'excellent',
+      startIndex: idx,
+      endIndex: idx + 9,
+      types: ['vocabulary'],
     });
   }
 
   if (context === 'formal' && content.toLowerCase().includes('hey')) {
-    suggestions.push({
-      id: crypto.randomUUID(),
-      sessionId: crypto.randomUUID(),
-      originalText: 'hey',
-      suggestedText: 'hello',
-      explanation: 'Use "hello" instead of "hey" in formal communications.',
-      category: 'tone',
-      confidence: 0.92,
-      position: { start: content.toLowerCase().indexOf('hey'), end: content.toLowerCase().indexOf('hey') + 3 },
-      createdAt: new Date(),
+    const idx = content.toLowerCase().indexOf('hey');
+    corrections.push({
+      correction: 'hello',
+      startIndex: idx,
+      endIndex: idx + 3,
+      types: ['tone'],
     });
   }
 
-  return suggestions;
+  const correctedInput = corrections.reduceRight(
+    (text, c) => text.slice(0, c.startIndex) + c.correction + text.slice(c.endIndex),
+    content
+  );
+
+  return {
+    correctedInput,
+    corrections,
+  };
 }
 
 export async function analyzeText(content: string, context: WritingContext): Promise<FeedbackResponse> {
   await new Promise((resolve) => setTimeout(resolve, 300 + Math.random() * 500));
-  
+
   const feedback = generateMockFeedback(content, context);
-  
+
   return {
     feedback,
     processingTime: Math.floor(300 + Math.random() * 500),
@@ -64,6 +60,6 @@ export async function submitFeedback(
   action: 'accept' | 'reject'
 ): Promise<void> {
   await new Promise((resolve) => setTimeout(resolve, 100));
-  
+
   console.log(`Feedback ${feedbackId} was ${action}ed`);
 }

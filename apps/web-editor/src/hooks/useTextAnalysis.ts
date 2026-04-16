@@ -6,18 +6,18 @@ import { logFeedbackInteraction } from '@/lib/logger';
 interface UseTextAnalysisReturn {
   analyze: (content: string, context?: WritingContext) => Promise<void>;
   isAnalyzing: boolean;
-  feedback: Feedback[];
+  feedback: Feedback | null;
   error: Error | null;
 }
 
 export function useTextAnalysis(): UseTextAnalysisReturn {
   const [isAnalyzing, setIsAnalyzing] = useState(false);
-  const [feedback, setFeedback] = useState<Feedback[]>([]);
+  const [feedback, setFeedback] = useState<Feedback | null>(null);
   const [error, setError] = useState<Error | null>(null);
 
   const analyze = useCallback(async (content: string, context: WritingContext = 'formal') => {
     if (content.length < 10) {
-      setFeedback([]);
+      setFeedback(null);
       return;
     }
 
@@ -33,7 +33,7 @@ export function useTextAnalysis(): UseTextAnalysisReturn {
       
       logFeedbackInteraction('text_analyzed', {
         contentLength: content.length,
-        feedbackCount: result.feedback.length,
+        feedbackCount: result.feedback.corrections.length,
         processingTime: duration,
         context,
       });

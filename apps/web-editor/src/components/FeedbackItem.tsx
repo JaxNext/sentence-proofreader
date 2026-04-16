@@ -1,22 +1,25 @@
 'use client';
 
-import type { Feedback } from '@write-right/types';
+import type { Correction, FeedbackCategory } from '@write-right/types';
 
 interface FeedbackItemProps {
-  feedback: Feedback;
+  correction: Correction;
+  originalText: string;
   isExpanded: boolean;
   onClick: () => void;
   onApply: () => void;
   onDismiss: () => void;
 }
 
-export function FeedbackItem({ feedback, isExpanded, onClick, onApply, onDismiss }: FeedbackItemProps) {
-  const categoryColors = {
+export function FeedbackItem({ correction, originalText, isExpanded, onClick, onApply, onDismiss }: FeedbackItemProps) {
+  const categoryColors: Record<FeedbackCategory, string> = {
     grammar: 'bg-red-100 text-red-800',
     style: 'bg-yellow-100 text-yellow-800',
     vocabulary: 'bg-blue-100 text-blue-800',
     tone: 'bg-purple-100 text-purple-800',
   };
+
+  const originalSlice = originalText.slice(correction.startIndex, correction.endIndex);
 
   return (
     <div className="border border-gray-200 rounded-lg overflow-hidden">
@@ -26,18 +29,21 @@ export function FeedbackItem({ feedback, isExpanded, onClick, onApply, onDismiss
       >
         <div className="flex items-start justify-between">
           <div className="flex-1">
-            <p className="text-sm text-red-600 line-through">{feedback.originalText}</p>
-            <p className="text-sm font-medium text-green-600">{feedback.suggestedText}</p>
+            <p className="text-sm text-red-600 line-through">{originalSlice}</p>
+            <p className="text-sm font-medium text-green-600">{correction.correction}</p>
           </div>
-          <span className={`text-xs px-2 py-1 rounded ${categoryColors[feedback.category]}`}>
-            {feedback.category}
-          </span>
+          <div className="flex gap-1">
+            {correction.types.map((type) => (
+              <span key={type} className={`text-xs px-2 py-1 rounded ${categoryColors[type]}`}>
+                {type}
+              </span>
+            ))}
+          </div>
         </div>
       </button>
       
       {isExpanded && (
         <div className="px-3 pb-3 border-t border-gray-100">
-          <p className="text-sm text-gray-600 mt-2">{feedback.explanation}</p>
           <div className="flex gap-2 mt-3">
             <button
               onClick={(e) => {

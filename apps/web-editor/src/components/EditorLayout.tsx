@@ -6,6 +6,7 @@ import { Sidebar } from './Sidebar';
 import { useTextAnalysis } from '@/hooks/useTextAnalysis';
 import { copyToClipboard } from '@/lib/clipboard';
 import { logFeedbackInteraction } from '@/lib/logger';
+import type { Correction } from '@write-right/types';
 
 export function EditorLayout() {
   const { analyze, isAnalyzing, feedback } = useTextAnalysis();
@@ -22,15 +23,21 @@ export function EditorLayout() {
     }
   }, [analyze]);
 
-  const handleApply = async (item: typeof feedback[0]) => {
-    logFeedbackInteraction('suggestion_applied', { feedbackId: item.id });
-    await copyToClipboard(item.suggestedText);
+  const handleApply = async (correction: Correction) => {
+    logFeedbackInteraction('suggestion_applied', {
+      correction: correction.correction,
+      startIndex: correction.startIndex,
+      endIndex: correction.endIndex,
+    });
+    const current = contentRef.current;
+    const updated = current.slice(0, correction.startIndex) + correction.correction + current.slice(correction.endIndex);
+    await copyToClipboard(updated);
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
   };
 
-  const handleDismiss = (feedbackId: string) => {
-    logFeedbackInteraction('suggestion_dismissed', { feedbackId });
+  const handleDismiss = (correctionIndex: number) => {
+    logFeedbackInteraction('suggestion_dismissed', { correctionIndex });
   };
 
   const handleCopy = async () => {
@@ -60,6 +67,7 @@ export function EditorLayout() {
       </div>
       <Sidebar
         feedback={feedback}
+        originalText={contentRef.current}
         isLoading={isAnalyzing}
         onApply={handleApply}
         onDismiss={handleDismiss}

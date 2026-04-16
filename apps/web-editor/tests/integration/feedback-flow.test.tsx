@@ -14,32 +14,36 @@ describe('Feedback Display Flow', () => {
     }, { timeout: 3000 });
   });
 
-  it('should show explanation when user clicks on feedback', async () => {
+  it('should show apply button when user clicks on correction', async () => {
     render(<EditorLayout />);
     
     const textarea = screen.getByRole('textbox');
     fireEvent.change(textarea, { target: { value: 'I goes to the store' } });
     
     await waitFor(() => {
-      const feedbackItem = screen.getByText(/I goes to the store/i);
-      fireEvent.click(feedbackItem);
-    });
+      expect(screen.getByText('goes')).toBeInTheDocument();
+    }, { timeout: 3000 });
 
-    expect(screen.getByText(/explanation/i)).toBeInTheDocument();
+    const correctionItem = screen.getByText('goes');
+    fireEvent.click(correctionItem);
+
+    expect(screen.getByRole('button', { name: /apply/i })).toBeInTheDocument();
   });
 
   it('should apply suggestion when user accepts it', async () => {
-    const onApply = jest.fn();
     render(<EditorLayout />);
     
     const textarea = screen.getByRole('textbox');
     fireEvent.change(textarea, { target: { value: 'I goes to the store' } });
     
     await waitFor(() => {
-      const applyButton = screen.getByRole('button', { name: /apply/i });
-      fireEvent.click(applyButton);
-    });
+      expect(screen.getByText('goes')).toBeInTheDocument();
+    }, { timeout: 3000 });
 
-    expect(onApply).toHaveBeenCalled();
+    const correctionItem = screen.getByText('goes');
+    fireEvent.click(correctionItem);
+
+    const applyButton = screen.getByRole('button', { name: /apply/i });
+    fireEvent.click(applyButton);
   });
 });

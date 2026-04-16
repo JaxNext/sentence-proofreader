@@ -1,22 +1,25 @@
 'use client';
 
 import { useState } from 'react';
-import type { Feedback } from '@write-right/types';
+import type { Feedback, Correction } from '@write-right/types';
 import { FeedbackItem } from './FeedbackItem';
 
 interface SidebarProps {
-  feedback: Feedback[];
+  feedback: Feedback | null;
+  originalText: string;
   isLoading?: boolean;
-  onApply: (feedback: Feedback) => void;
-  onDismiss: (feedbackId: string) => void;
+  onApply: (correction: Correction) => void;
+  onDismiss: (correctionIndex: number) => void;
 }
 
-export function Sidebar({ feedback, isLoading = false, onApply, onDismiss }: SidebarProps) {
-  const [expandedId, setExpandedId] = useState<string | null>(null);
+export function Sidebar({ feedback, originalText, isLoading = false, onApply, onDismiss }: SidebarProps) {
+  const [expandedIndex, setExpandedIndex] = useState<number | null>(null);
 
-  const handleItemClick = (feedbackId: string) => {
-    setExpandedId(expandedId === feedbackId ? null : feedbackId);
+  const handleItemClick = (index: number) => {
+    setExpandedIndex(expandedIndex === index ? null : index);
   };
+
+  const corrections = feedback?.corrections ?? [];
 
   return (
     <aside 
@@ -33,21 +36,22 @@ export function Sidebar({ feedback, isLoading = false, onApply, onDismiss }: Sid
           </div>
         )}
         
-        {!isLoading && feedback.length === 0 && (
+        {!isLoading && corrections.length === 0 && (
           <div className="text-center py-8 text-gray-500">
             No suggestions yet. Keep typing!
           </div>
         )}
         
         <div className="space-y-3">
-          {feedback.map((item) => (
+          {corrections.map((correction, index) => (
             <FeedbackItem
-              key={item.id}
-              feedback={item}
-              isExpanded={expandedId === item.id}
-              onClick={() => handleItemClick(item.id)}
-              onApply={() => onApply(item)}
-              onDismiss={() => onDismiss(item.id)}
+              key={`${correction.startIndex}-${correction.endIndex}`}
+              correction={correction}
+              originalText={originalText}
+              isExpanded={expandedIndex === index}
+              onClick={() => handleItemClick(index)}
+              onApply={() => onApply(correction)}
+              onDismiss={() => onDismiss(index)}
             />
           ))}
         </div>

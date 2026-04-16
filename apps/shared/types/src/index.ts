@@ -8,21 +8,16 @@ export type SidebarPosition = 'left' | 'right' | 'bottom';
 
 export type Theme = 'light' | 'dark' | 'system';
 
-export interface FeedbackPosition {
-  start: number;
-  end: number;
+export interface Correction {
+  correction: string;
+  startIndex: number;
+  endIndex: number;
+  types: FeedbackCategory[];
 }
 
 export interface Feedback {
-  id: string;
-  sessionId: string;
-  originalText: string;
-  suggestedText: string;
-  explanation: string;
-  category: FeedbackCategory;
-  confidence: number;
-  position: FeedbackPosition;
-  createdAt: Date;
+  correctedInput: string;
+  corrections: Correction[];
 }
 
 export interface WritingSession {
@@ -53,6 +48,6 @@ export interface FeedbackRequest {
 }
 
 export interface FeedbackResponse {
-  feedback: Feedback[];
+  feedback: Feedback;
   processingTime: number;
 }
