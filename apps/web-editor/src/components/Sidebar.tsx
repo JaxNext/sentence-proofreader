@@ -5,7 +5,7 @@ import type { Feedback, Correction } from '@write-right/types';
 import { FeedbackItem } from './FeedbackItem';
 
 interface SidebarProps {
-  feedback: Feedback | null;
+  feedback: Feedback[] | [];
   originalText: string;
   isLoading?: boolean;
   onApply: (correction: Correction) => void;
@@ -20,6 +20,7 @@ export function Sidebar({ feedback, originalText, isLoading = false, onApply, on
   };
 
   const corrections = feedback?.corrections ?? [];
+  const correctedInput = feedback?.correctedInput;
 
   return (
     <aside 
@@ -36,25 +37,30 @@ export function Sidebar({ feedback, originalText, isLoading = false, onApply, on
           </div>
         )}
         
-        {!isLoading && corrections.length === 0 && (
+        {!isLoading && feedback.length === 0 && (
           <div className="text-center py-8 text-gray-500">
             No suggestions yet. Keep typing!
           </div>
         )}
         
-        <div className="space-y-3">
-          {corrections.map((correction, index) => (
-            <FeedbackItem
+        {feedback.length > 0 && feedback.map((item, index) => (<div key={`sentence-${index}`}  className="space-y-3">
+          {item.correctedInput && (
+            <div className="text-sm text-gray-500">
+              Corrected input: {item.correctedInput}
+            </div>
+          )}
+          {item.corrections.map((correction, correctionIndex) => {
+            return (<FeedbackItem
               key={`${correction.startIndex}-${correction.endIndex}`}
               correction={correction}
               originalText={originalText}
-              isExpanded={expandedIndex === index}
-              onClick={() => handleItemClick(index)}
+              isExpanded={expandedIndex === correctionIndex}
+              onClick={() => handleItemClick(correctionIndex)}
               onApply={() => onApply(correction)}
-              onDismiss={() => onDismiss(index)}
-            />
-          ))}
-        </div>
+              onDismiss={() => onDismiss(correctionIndex)}
+            />)
+          })}
+        </div>))}
       </div>
     </aside>
   );

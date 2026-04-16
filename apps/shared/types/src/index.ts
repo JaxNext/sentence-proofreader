@@ -49,5 +49,4 @@ export interface FeedbackRequest {
 
 export interface FeedbackResponse {
   feedback: Feedback;
-  processingTime: number;
 }

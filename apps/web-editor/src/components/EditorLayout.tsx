@@ -13,11 +13,14 @@ export function EditorLayout() {
   const [copied, setCopied] = useState(false);
   const contentRef = useRef('');
 
-  const handleContentChange = useCallback((content: string) => {
+  const handleSubmit = useCallback((content: string) => {
     contentRef.current = content;
     if (content.length > 10) {
-      const timer = setTimeout(() => {
-        analyze(content);
+      const timer = setTimeout(async() => {
+        const sentences = content.split('.');
+        for await (const sentence of sentences) {
+           analyze(sentence);
+        }
       }, 500);
       return () => clearTimeout(timer);
     }
@@ -62,7 +65,7 @@ export function EditorLayout() {
           </button>
         </header>
         <main className="flex-1 flex min-h-0">
-          <Editor onContentChange={handleContentChange} isAnalyzing={isAnalyzing} />
+          <Editor onSubmit={handleSubmit} isAnalyzing={isAnalyzing} />
         </main>
       </div>
       <Sidebar

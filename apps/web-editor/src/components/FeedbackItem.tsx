@@ -34,7 +34,7 @@ export function FeedbackItem({ correction, originalText, isExpanded, onClick, on
           </div>
           <div className="flex gap-1">
             {correction.types.map((type) => (
-              <span key={type} className={`text-xs px-2 py-1 rounded ${categoryColors[type]}`}>
+              <span key={type} className={`text-xs px-2 py-1 rounded bg-red-100 text-red-800`}>
                 {type}
               </span>
             ))}
