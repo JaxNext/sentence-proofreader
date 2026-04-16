@@ -1,0 +1,15 @@
+version: '3.8'
+
+services:
+  web-editor:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.web-editor
+    ports:
+      - "3000:3000"
+    volumes:
+      - ../apps/web-editor:/app/apps/web-editor
+      - ../apps/shared:/app/apps/shared
+    environment:
+      - NODE_ENV=development
+    command: pnpm dev

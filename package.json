@@ -1,0 +1,21 @@
+{
+  "name": "write-right",
+  "version": "1.0.0",
+  "private": true,
+  "description": "AI-Powered English Writing Assistant",
+  "scripts": {
+    "dev": "pnpm --filter web-editor dev",
+    "build": "pnpm --filter web-editor build",
+    "test": "pnpm --filter web-editor test",
+    "lint": "pnpm --filter web-editor lint",
+    "typecheck": "pnpm --filter web-editor typecheck"
+  },
+  "devDependencies": {
+    "typescript": "^5.7.0"
+  },
+  "engines": {
+    "node": ">=20.0.0",
+    "pnpm": ">=9.0.0"
+  },
+  "packageManager": "pnpm@9.0.0"
+}
